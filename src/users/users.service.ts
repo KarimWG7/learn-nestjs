@@ -1,0 +1,68 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import CreateUserDto from './dtos/create-user.dto';
+import { Repository } from 'typeorm';
+import { User } from './user.entity';
+import { InjectRepository } from '@nestjs/typeorm';
+import UpdateUserDto from './dtos/update-user.dto';
+import { Profile } from 'src/profile/profile.entity';
+import CreateProfileDto from 'src/profile/dto/create-profile.dto';
+
+@Injectable()
+export class UsersService {
+  constructor(
+    @InjectRepository(User)
+    private readonly userRepositry: Repository<User>,
+
+    @InjectRepository(Profile)
+    private readonly profileRepositry: Repository<Profile>,
+  ) {}
+
+  getAllUsers(limit: number, page: number): Promise<User[]> {
+    return this.userRepositry
+      .createQueryBuilder('user')
+      .skip(limit * (page - 1))
+      .take(limit)
+      .getMany();
+  }
+
+  async createUser(userDto: CreateUserDto): Promise<User> {
+    const existedUser = await this.userRepositry.existsBy({
+      email: userDto.email,
+    });
+    console.log(existedUser);
+    if (existedUser)
+      throw new ConflictException('User with this email already exists!!');
+
+    userDto.profile = userDto.profile ?? {};
+    let profile = this.profileRepositry.create(userDto.profile);
+    await this.profileRepositry.save(profile);
+
+    const newUser = this.userRepositry.create(
+      userDto as Omit<CreateUserDto, 'profile'>,
+    );
+    newUser.profile = profile;
+
+    return this.userRepositry.save(newUser);
+  }
+
+  async getUserById(id: number): Promise<User> {
+    const user = await this.userRepositry.findOneBy({ id });
+    if (!user) {
+      throw new NotFoundException('User with this id does not exist');
+    }
+    return user;
+  }
+
+  async updateUser(id: number, updateUserDto: UpdateUserDto): Promise<User> {
+    const user = await this.getUserById(id);
+    if (!user) {
+      throw new NotFoundException('User with this id does not exist');
+    }
+    Object.assign(user, updateUserDto);
+    return this.userRepositry.save(user);
+  }
+}
