@@ -41,6 +41,7 @@ export class UsersController {
     const users = await this.usersService.getAllUsers(limit, page);
     return {
       status: 'success',
+      count: users.length,
       data: {
         users,
       },
@@ -72,5 +73,12 @@ export class UsersController {
   }
 
   @Delete(':id')
-  async deleteUser() {}
+  async deleteUser(@Param('id', ParseIntPipe) id: number) {
+    const result = await this.usersService.deleteUser(id);
+    return {
+      status: 'success',
+      message: 'User is deleted successfully',
+      data: { deleted: result },
+    };
+  }
 }

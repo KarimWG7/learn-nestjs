@@ -32,6 +32,11 @@ export class UsersService {
     return this.userRepositry.find({
       skip: limit * (page - 1),
       take: limit,
+      relations: {
+        profile: true,
+        // tweet: true,
+      },
+      // loadRelationIds: true,
     });
   }
 
@@ -64,5 +69,14 @@ export class UsersService {
     }
     Object.assign(user, updateUserDto);
     return this.userRepositry.save(user);
+  }
+
+  async deleteUser(id: number): Promise<boolean> {
+    console.log('Deleting user with id:', id);
+    const user = await this.getUserById(id);
+    console.log('Found user:', user);
+    await this.userRepositry.delete(user.id);
+    if (user.profile) await this.profileRepositry.delete(user.profile.id);
+    return true;
   }
 }
