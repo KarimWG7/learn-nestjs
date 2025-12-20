@@ -22,29 +22,29 @@ export class UsersService {
   ) {}
 
   getAllUsers(limit: number, page: number): Promise<User[]> {
-    return this.userRepositry
-      .createQueryBuilder('user')
-      .skip(limit * (page - 1))
-      .take(limit)
-      .getMany();
+    // I commented this part to use find method with skip and take options as it will make the eager loading work properly
+    // return this.userRepositry
+    //   .createQueryBuilder('user')
+    //   .skip(limit * (page - 1))
+    //   .take(limit)
+    //   .getMany();
+
+    return this.userRepositry.find({
+      skip: limit * (page - 1),
+      take: limit,
+    });
   }
 
   async createUser(userDto: CreateUserDto): Promise<User> {
     const existedUser = await this.userRepositry.existsBy({
       email: userDto.email,
     });
-    console.log(existedUser);
     if (existedUser)
       throw new ConflictException('User with this email already exists!!');
 
     userDto.profile = userDto.profile ?? {};
-    let profile = this.profileRepositry.create(userDto.profile);
-    await this.profileRepositry.save(profile);
 
-    const newUser = this.userRepositry.create(
-      userDto as Omit<CreateUserDto, 'profile'>,
-    );
-    newUser.profile = profile;
+    const newUser = this.userRepositry.create(userDto);
 
     return this.userRepositry.save(newUser);
   }
