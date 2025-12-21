@@ -1,9 +1,12 @@
+import Hashtag from 'src/hashtag/hashtag.entity';
 import { User } from 'src/users/user.entity';
 import {
   Column,
   CreateDateColumn,
   Entity,
   JoinColumn,
+  JoinTable,
+  ManyToMany,
   ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -19,6 +22,10 @@ export default class Tweet {
   })
   @JoinColumn()
   user: User;
+
+  @ManyToMany(() => Hashtag)
+  @JoinTable()
+  hashtags: Hashtag[];
 
   @Column({
     type: 'text',

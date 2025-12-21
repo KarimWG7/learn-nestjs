@@ -29,10 +29,10 @@ export class TweetController {
     @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
     @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
   ) {
-    console.log(limit, page);
     const tweets = await this.tweetService.getAllTweets(limit, page);
     return {
       status: 'success',
+      count: tweets.length,
       data: { tweets },
     };
   }

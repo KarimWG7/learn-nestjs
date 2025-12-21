@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsInt,
+  IsNotEmpty,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export default class CreateTweetDto {
   @IsString()
@@ -12,4 +19,9 @@ export default class CreateTweetDto {
   @IsNumber()
   @IsNotEmpty({ message: 'User ID is required' })
   userId: number;
+
+  @IsOptional()
+  @IsArray()
+  @IsInt({ each: true })
+  hashtags?: number[];
 }
