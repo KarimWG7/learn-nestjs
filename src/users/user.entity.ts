@@ -1,4 +1,5 @@
 import { Profile } from 'src/profile/profile.entity';
+import Tweet from 'src/tweet/tweet.entity';
 import {
   Column,
   CreateDateColumn,
@@ -6,6 +7,7 @@ import {
   Entity,
   Index,
   JoinColumn,
+  OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
@@ -46,6 +48,9 @@ export class User {
   // removing the join column from here to make profile the owning side
   // @JoinColumn()
   profile?: Profile;
+
+  @OneToMany(() => Tweet, (tweet) => tweet.user)
+  tweets: Tweet[];
 
   @CreateDateColumn()
   createdAt: Date;

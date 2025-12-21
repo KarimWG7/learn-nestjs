@@ -8,17 +8,12 @@ import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import UpdateUserDto from './dtos/update-user.dto';
-import { Profile } from 'src/profile/profile.entity';
-import CreateProfileDto from 'src/profile/dto/create-profile.dto';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepositry: Repository<User>,
-
-    @InjectRepository(Profile)
-    private readonly profileRepositry: Repository<Profile>,
   ) {}
 
   getAllUsers(limit: number, page: number): Promise<User[]> {
