@@ -72,11 +72,8 @@ export class UsersService {
   }
 
   async deleteUser(id: number): Promise<boolean> {
-    console.log('Deleting user with id:', id);
     const user = await this.getUserById(id);
-    console.log('Found user:', user);
     await this.userRepositry.delete(user.id);
-    if (user.profile) await this.profileRepositry.delete(user.profile.id);
     return true;
   }
 }

@@ -43,7 +43,8 @@ export class User {
   @OneToOne(() => Profile, (profile) => profile.user, {
     cascade: ['insert'],
   })
-  @JoinColumn()
+  // removing the join column from here to make profile the owning side
+  // @JoinColumn()
   profile?: Profile;
 
   @CreateDateColumn()
