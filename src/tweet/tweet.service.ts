@@ -81,4 +81,10 @@ export class TweetService {
     const updatedTweet = Object.assign(tweet, { ...updateTweetDto, hashtags });
     return this.tweetRepository.save({ ...updatedTweet });
   }
+
+  async deleteTweet(tweetId: number) {
+    const tweet = await this.getTweetById(tweetId);
+    await this.tweetRepository.remove(tweet);
+    return true;
+  }
 }

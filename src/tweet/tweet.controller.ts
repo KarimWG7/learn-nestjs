@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
   Param,
   ParseIntPipe,
@@ -59,6 +60,19 @@ export class TweetController {
       status: 'success',
       message: `Tweet with ID ${id} updated successfully`,
       data: { tweet },
+    };
+  }
+
+  @Delete(':id')
+  async deleteTweet(@Param('id', ParseIntPipe) tweetId) {
+    const deleted = await this.tweetService.deleteTweet(tweetId);
+    return {
+      status: 'success',
+      message: `Tweet with ${tweetId} is deleted successfully`,
+      data: {
+        id: tweetId,
+        deleted: Boolean(deleted),
+      },
     };
   }
 }

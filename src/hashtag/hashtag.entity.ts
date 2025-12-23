@@ -1,4 +1,11 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import Tweet from 'src/tweet/tweet.entity';
+import {
+  Column,
+  DeleteDateColumn,
+  Entity,
+  ManyToMany,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 
 @Entity()
 export default class Hashtag {
@@ -11,4 +18,10 @@ export default class Hashtag {
     unique: true,
   })
   name: string;
+
+  @ManyToMany(() => Tweet, (tweet) => tweet.hashtags, { onDelete: 'CASCADE' })
+  tweets: Tweet[];
+
+  @DeleteDateColumn()
+  deletedAt: Date;
 }

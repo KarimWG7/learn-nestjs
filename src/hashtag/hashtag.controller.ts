@@ -2,7 +2,9 @@ import {
   Body,
   Controller,
   DefaultValuePipe,
+  Delete,
   Get,
+  Param,
   ParseIntPipe,
   Post,
   Query,
@@ -37,6 +39,31 @@ export class HashtagController {
       message: 'Hashtag is created successfully',
       data: {
         hashtag,
+      },
+    };
+  }
+
+  @Delete(':id')
+  public async deleteHashtag(@Param('id', ParseIntPipe) hashtagId: number) {
+    const deleted = await this.hashtagService.deleteHashtag(hashtagId);
+    return {
+      status: 'success',
+      message: `Hashtag with id ${hashtagId} is deleted`,
+      data: {
+        deleted: Boolean(deleted),
+        id: hashtagId,
+      },
+    };
+  }
+  @Delete('soft-delete/:id')
+  public async softDeleteHashtag(@Param('id', ParseIntPipe) hashtagId: number) {
+    const deleted = await this.hashtagService.softDeleteHashtag(hashtagId);
+    return {
+      status: 'success',
+      message: `Hashtag with id ${hashtagId} is deleted`,
+      data: {
+        deleted: Boolean(deleted),
+        id: hashtagId,
       },
     };
   }
