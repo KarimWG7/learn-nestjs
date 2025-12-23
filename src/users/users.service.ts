@@ -59,9 +59,6 @@ export class UsersService {
 
   async updateUser(id: number, updateUserDto: UpdateUserDto): Promise<User> {
     const user = await this.getUserById(id);
-    if (!user) {
-      throw new NotFoundException('User with this id does not exist');
-    }
     Object.assign(user, updateUserDto);
     return this.userRepositry.save(user);
   }

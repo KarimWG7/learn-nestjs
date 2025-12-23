@@ -1,10 +1,11 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import Tweet from './tweet.entity';
 import { Repository } from 'typeorm';
 import { UsersService } from 'src/users/users.service';
 import CreateTweetDto from './dto/create-tweet.dto';
 import { HashtagService } from 'src/hashtag/hashtag.service';
+import UpdateTweetDto from './dto/update-tweet.dto';
 
 @Injectable()
 export class TweetService {
@@ -25,7 +26,9 @@ export class TweetService {
     return this.tweetRepository.find({
       skip: limit * (page - 1),
       take: limit,
-      loadRelationIds: true,
+      relations: {
+        hashtags: true,
+      },
     });
   }
 
@@ -50,5 +53,32 @@ export class TweetService {
     });
     // save the tweet
     return this.tweetRepository.save(newTweet);
+  }
+
+  async getTweetById(tweetId: number): Promise<Tweet> {
+    const tweet = await this.tweetRepository.findOne({
+      where: { id: tweetId },
+      relations: {
+        hashtags: true,
+      },
+    });
+    if (!tweet) {
+      throw new NotFoundException('Tweet not found');
+    }
+    return tweet;
+  }
+
+  async updateTweet(updateTweetDto: UpdateTweetDto, tweetId: number) {
+    const tweet = await this.getTweetById(tweetId);
+
+    let hashtags = tweet.hashtags;
+    if (Array.isArray(updateTweetDto.hashtags)) {
+      hashtags = await this.hashtagService.findHashtags(
+        updateTweetDto.hashtags || [],
+      );
+    }
+
+    const updatedTweet = Object.assign(tweet, { ...updateTweetDto, hashtags });
+    return this.tweetRepository.save({ ...updatedTweet });
   }
 }

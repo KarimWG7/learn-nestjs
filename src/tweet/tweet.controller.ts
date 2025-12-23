@@ -5,12 +5,14 @@ import {
   Get,
   Param,
   ParseIntPipe,
+  Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import { TweetService } from './tweet.service';
 import { UsersService } from 'src/users/users.service';
 import CreateTweetDto from './dto/create-tweet.dto';
+import UpdateTweetDto from './dto/update-tweet.dto';
 
 @Controller('tweet')
 export class TweetController {
@@ -43,6 +45,19 @@ export class TweetController {
     return {
       status: 'success',
       message: 'Tweet is created successfully',
+      data: { tweet },
+    };
+  }
+
+  @Patch(':id')
+  async updateTweet(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateTweetDto: UpdateTweetDto,
+  ) {
+    const tweet = await this.tweetService.updateTweet(updateTweetDto, id);
+    return {
+      status: 'success',
+      message: `Tweet with ID ${id} updated successfully`,
       data: { tweet },
     };
   }
