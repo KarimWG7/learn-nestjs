@@ -10,6 +10,7 @@ import { HashtagModule } from './hashtag/hashtag.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
+import envValidator from './config/env.validation';
 
 const ENV = process.env.NODE_ENV;
 @Module({
@@ -18,6 +19,7 @@ const ENV = process.env.NODE_ENV;
       isGlobal: true,
       envFilePath: !ENV ? '.env' : `.env.${ENV.trim()}`,
       load: [appConfig, databaseConfig],
+      validationSchema: envValidator,
     }),
     UsersModule,
     TweetModule,
