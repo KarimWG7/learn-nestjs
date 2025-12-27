@@ -8,6 +8,8 @@ import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import UpdateUserDto from './dtos/update-user.dto';
+import UserAlreadyExistsException from 'src/common/custom-exceptions/user-already-exists.exception';
+import { exist } from 'joi';
 
 @Injectable()
 export class UsersService {
@@ -35,13 +37,26 @@ export class UsersService {
     });
   }
 
-  async createUser(userDto: CreateUserDto): Promise<User> {
-    const existedUser = await this.userRepositry.existsBy({
+  private async checkIfUserExist(
+    userDto: CreateUserDto,
+  ): Promise<keyof CreateUserDto | undefined> {
+    let exists: boolean = await this.userRepositry.existsBy({
+      userName: userDto.userName,
+    });
+    if (exists) return 'userName';
+    exists = await this.userRepositry.existsBy({
       email: userDto.email,
     });
-    if (existedUser)
-      throw new ConflictException('User with this email already exists!!');
+    if (exists) return 'email';
+  }
 
+  async createUser(userDto: CreateUserDto): Promise<User> {
+    // const existedUserFieldName = await this.checkIfUserExist(userDto);
+    // if (existedUserFieldName)
+    //   throw new UserAlreadyExistsException(
+    //     existedUserFieldName,
+    //     userDto[existedUserFieldName as string],
+    //   );
     userDto.profile = userDto.profile ?? {};
 
     const newUser = this.userRepositry.create(userDto);

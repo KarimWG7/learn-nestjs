@@ -2,6 +2,8 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { TypeOrmExceptionFilter } from './common/filters/typeorm-exception-filter';
+import { GlobalExceptionFilter } from './common/filters/global-exception-filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -11,6 +13,10 @@ async function bootstrap() {
       // Optional: Automatically transform the payload to DTO types
       transform: true,
     }),
+  );
+  app.useGlobalFilters(
+    new GlobalExceptionFilter(),
+    new TypeOrmExceptionFilter(),
   );
   const config = new DocumentBuilder()
     .setTitle('NestJS First Project')

@@ -12,8 +12,19 @@ export class HashtagService {
   ) {}
 
   async createHashtag(createHashtagDto: CreateHashtagDto) {
-    const hashtag = this.hashtagRepository.create(createHashtagDto);
+    const existing = await this.hashtagRepository
+      .createQueryBuilder('hashtag')
+      .withDeleted()
+      .where('hashtag.name = :name', { name: createHashtagDto.name })
+      .getOne();
 
+    if (existing && existing.deletedAt) {
+      await this.hashtagRepository.restore(existing.id); // removes deletedAt
+      existing.deletedAt = null;
+      return existing;
+    }
+
+    const hashtag = this.hashtagRepository.create(createHashtagDto);
     return this.hashtagRepository.save(hashtag);
   }
 
