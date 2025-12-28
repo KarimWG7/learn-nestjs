@@ -11,9 +11,9 @@ import {
   Query,
 } from '@nestjs/common';
 import { TweetService } from './tweet.service';
-import { UsersService } from 'src/users/users.service';
 import CreateTweetDto from './dto/create-tweet.dto';
 import UpdateTweetDto from './dto/update-tweet.dto';
+import GetTweetsQueryDto from './dto/get-tweets-query.dto';
 
 @Controller('tweet')
 export class TweetController {
@@ -28,15 +28,14 @@ export class TweetController {
     };
   }
   @Get()
-  public async getAllTweets(
-    @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-  ) {
-    const tweets = await this.tweetService.getAllTweets(limit, page);
+  public async getAllTweets(@Query() getTweetsQueryDto: GetTweetsQueryDto) {
+    const tweetsData = await this.tweetService.getAllTweets(getTweetsQueryDto);
     return {
       status: 'success',
-      count: tweets.length,
-      data: { tweets },
+      count: tweetsData.data.length,
+      data: tweetsData.data,
+      meta: tweetsData.meta,
+      links: tweetsData.links,
     };
   }
 

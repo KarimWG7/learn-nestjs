@@ -11,17 +11,15 @@ import {
 } from '@nestjs/common';
 import { HashtagService } from './hashtag.service';
 import CreateHashtagDto from './dto/create-hashtag.dto';
+import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
 
 @Controller('hashtag')
 export class HashtagController {
   constructor(private readonly hashtagService: HashtagService) {}
 
   @Get()
-  public async getHashtags(
-    @Query('limit', new DefaultValuePipe(50), ParseIntPipe) limit: number,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-  ) {
-    const hashtags = await this.hashtagService.getHashtags(limit, page);
+  public async getHashtags(@Query() paginationQueryDto: PaginationQueryDto) {
+    const hashtags = await this.hashtagService.getHashtags(paginationQueryDto);
     return {
       status: 'success',
       count: hashtags.length,

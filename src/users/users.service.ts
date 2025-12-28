@@ -8,33 +8,31 @@ import { Repository } from 'typeorm';
 import { User } from './user.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import UpdateUserDto from './dtos/update-user.dto';
-import UserAlreadyExistsException from 'src/common/custom-exceptions/user-already-exists.exception';
-import { exist } from 'joi';
+import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
+import { PaginationProvider } from 'src/common/pagination/pagination.provider';
+import Paginated from 'src/common/pagination/paginator.interface';
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User)
     private readonly userRepositry: Repository<User>,
+    private readonly paginationProvider: PaginationProvider,
   ) {}
 
-  getAllUsers(limit: number, page: number): Promise<User[]> {
-    // I commented this part to use find method with skip and take options as it will make the eager loading work properly
-    // return this.userRepositry
-    //   .createQueryBuilder('user')
-    //   .skip(limit * (page - 1))
-    //   .take(limit)
-    //   .getMany();
-
-    return this.userRepositry.find({
-      skip: limit * (page - 1),
-      take: limit,
-      relations: {
-        profile: true,
-        // tweet: true,
+  async getAllUsers(
+    paginationQueryDto: PaginationQueryDto,
+  ): Promise<Paginated<User>> {
+    return this.paginationProvider.paginateQuery<User>(
+      paginationQueryDto,
+      this.userRepositry,
+      null,
+      {
+        relations: {
+          profile: true,
+        },
       },
-      // loadRelationIds: true,
-    });
+    );
   }
 
   private async checkIfUserExist(

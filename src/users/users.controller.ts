@@ -16,13 +16,13 @@ import { UsersService } from './users.service';
 import CreateUserDto from './dtos/create-user.dto';
 import GetUserParams from './dtos/get-user-params.dto';
 import UpdateUserDto from './dtos/update-user.dto';
+import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Post()
-  @HttpCode(HttpStatus.CREATED)
   async createUser(@Body() user: CreateUserDto) {
     const newUser = await this.usersService.createUser(user);
     return {
@@ -34,17 +34,12 @@ export class UsersController {
   }
 
   @Get()
-  async getUsers(
-    @Query('limit', new DefaultValuePipe(10), ParseIntPipe) limit: number,
-    @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number,
-  ) {
-    const users = await this.usersService.getAllUsers(limit, page);
+  async getUsers(@Query() paginationQueryDto: PaginationQueryDto) {
+    const usersData = await this.usersService.getAllUsers(paginationQueryDto);
     return {
       status: 'success',
-      count: users.length,
-      data: {
-        users,
-      },
+      count: usersData.data.length,
+      ...usersData,
     };
   }
 

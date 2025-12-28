@@ -3,6 +3,7 @@ import { In, Repository } from 'typeorm';
 import Hashtag from './hashtag.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import CreateHashtagDto from './dto/create-hashtag.dto';
+import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
 
 @Injectable()
 export class HashtagService {
@@ -28,7 +29,7 @@ export class HashtagService {
     return this.hashtagRepository.save(hashtag);
   }
 
-  getHashtags(limit: number, page: number) {
+  getHashtags({ limit, page }: PaginationQueryDto) {
     return this.hashtagRepository.find({
       skip: limit * (page - 1),
       take: limit,

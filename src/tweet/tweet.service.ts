@@ -1,11 +1,20 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import Tweet from './tweet.entity';
-import { Repository } from 'typeorm';
+import {
+  Between,
+  FindOperator,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  Repository,
+} from 'typeorm';
 import { UsersService } from 'src/users/users.service';
 import CreateTweetDto from './dto/create-tweet.dto';
 import { HashtagService } from 'src/hashtag/hashtag.service';
 import UpdateTweetDto from './dto/update-tweet.dto';
+import GetTweetsQueryDto from './dto/get-tweets-query.dto';
+import { PaginationProvider } from 'src/common/pagination/pagination.provider';
+import Paginated from 'src/common/pagination/paginator.interface';
 
 @Injectable()
 export class TweetService {
@@ -14,6 +23,7 @@ export class TweetService {
     private readonly tweetRepository: Repository<Tweet>,
     private readonly usersService: UsersService,
     private readonly hashtagService: HashtagService,
+    private readonly paginatorProvider: PaginationProvider,
   ) {}
 
   async getUserTweets(userId?: number): Promise<Tweet[]> {
@@ -22,14 +32,34 @@ export class TweetService {
       where: userId ? { user: { id: userId } } : {},
     });
   }
-  getAllTweets(limit: number, page: number): Promise<Tweet[]> {
-    return this.tweetRepository.find({
-      skip: limit * (page - 1),
-      take: limit,
-      relations: {
-        hashtags: true,
+  async getAllTweets(
+    getTweetDto: GetTweetsQueryDto,
+  ): Promise<Paginated<Tweet>> {
+    let dateFilter: FindOperator<Date>;
+    const { startDate, endDate } = getTweetDto;
+    if (startDate && endDate) {
+      dateFilter = Between(startDate, endDate);
+    } else if (startDate) {
+      dateFilter = MoreThanOrEqual(startDate);
+    } else if (endDate) {
+      dateFilter = LessThanOrEqual(endDate);
+    }
+
+    return this.paginatorProvider.paginateQuery<Tweet>(
+      getTweetDto,
+      this.tweetRepository,
+      {
+        ...(dateFilter && { createdAt: dateFilter }), // Only adds createdAt if dateFilter exists
       },
-    });
+      {
+        relations: {
+          hashtags: true,
+        },
+        order: {
+          createdAt: 'DESC',
+        },
+      },
+    );
   }
 
   async createTweet(createTweetDto: CreateTweetDto) {

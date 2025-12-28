@@ -12,6 +12,9 @@ async function bootstrap() {
       whitelist: true,
       // Optional: Automatically transform the payload to DTO types
       transform: true,
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }),
   );
   app.useGlobalFilters(
