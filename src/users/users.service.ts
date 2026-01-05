@@ -1,7 +1,10 @@
 import {
   ConflictException,
+  forwardRef,
+  Inject,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import CreateUserDto from './dtos/create-user.dto';
 import { Repository } from 'typeorm';
@@ -11,6 +14,7 @@ import UpdateUserDto from './dtos/update-user.dto';
 import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
 import { PaginationProvider } from 'src/common/pagination/pagination.provider';
 import Paginated from 'src/common/pagination/paginator.interface';
+import { HashingProvider } from 'src/auth/provider/hashing.provider';
 
 @Injectable()
 export class UsersService {
@@ -18,6 +22,8 @@ export class UsersService {
     @InjectRepository(User)
     private readonly userRepositry: Repository<User>,
     private readonly paginationProvider: PaginationProvider,
+    @Inject(forwardRef(() => HashingProvider))
+    private readonly hashingProvider: HashingProvider,
   ) {}
 
   async getAllUsers(
@@ -49,14 +55,11 @@ export class UsersService {
   }
 
   async createUser(userDto: CreateUserDto): Promise<User> {
-    // const existedUserFieldName = await this.checkIfUserExist(userDto);
-    // if (existedUserFieldName)
-    //   throw new UserAlreadyExistsException(
-    //     existedUserFieldName,
-    //     userDto[existedUserFieldName as string],
-    //   );
+    const hashedPassword = await this.hashingProvider.hashPassword(
+      userDto.password,
+    );
+    userDto.password = hashedPassword;
     userDto.profile = userDto.profile ?? {};
-
     const newUser = this.userRepositry.create(userDto);
 
     return this.userRepositry.save(newUser);
@@ -66,6 +69,14 @@ export class UsersService {
     const user = await this.userRepositry.findOneBy({ id });
     if (!user) {
       throw new NotFoundException('User with this id does not exist');
+    }
+    return user;
+  }
+
+  async getUserByUserName(userName: string): Promise<User> {
+    const user = await this.userRepositry.findOneBy({ userName });
+    if (!user) {
+      throw new UnauthorizedException("User doesn't exist");
     }
     return user;
   }
