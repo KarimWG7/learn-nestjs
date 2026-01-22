@@ -16,10 +16,6 @@ export default class CreateTweetDto {
   @IsOptional()
   image?: string;
 
-  @IsNumber()
-  @IsNotEmpty({ message: 'User ID is required' })
-  userId: number;
-
   @IsOptional()
   @IsArray()
   @IsInt({ each: true })

@@ -1,7 +1,6 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
   Param,
@@ -9,11 +8,14 @@ import {
   Patch,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { TweetService } from './tweet.service';
 import CreateTweetDto from './dto/create-tweet.dto';
 import UpdateTweetDto from './dto/update-tweet.dto';
 import GetTweetsQueryDto from './dto/get-tweets-query.dto';
+import { REQUEST_USER_KERY } from 'src/constants/constants';
+import ActiveUser from 'src/auth/decorators/active-user.decorator';
 
 @Controller('tweet')
 export class TweetController {
@@ -40,8 +42,11 @@ export class TweetController {
   }
 
   @Post()
-  public async createTweet(@Body() createTweetDto: CreateTweetDto) {
-    const tweet = await this.tweetService.createTweet(createTweetDto);
+  public async createTweet(
+    @Body() createTweetDto: CreateTweetDto,
+    @ActiveUser('sub') userId: number,
+  ) {
+    const tweet = await this.tweetService.createTweet(createTweetDto, userId);
     return {
       status: 'success',
       message: 'Tweet is created successfully',

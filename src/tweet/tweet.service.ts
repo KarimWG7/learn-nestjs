@@ -62,9 +62,9 @@ export class TweetService {
     );
   }
 
-  async createTweet(createTweetDto: CreateTweetDto) {
+  async createTweet(createTweetDto: CreateTweetDto, userId: number) {
     // find user with the given userId
-    const user = await this.usersService.getUserById(createTweetDto.userId);
+    const user = await this.usersService.getUserById(userId);
     let hashtags = [];
     if (
       Array.isArray(createTweetDto.hashtags) &&

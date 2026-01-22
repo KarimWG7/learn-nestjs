@@ -7,6 +7,7 @@ import {
 import { Request } from 'express';
 import { JwtProvider } from '../provider/jwt.provider';
 import { Reflector } from '@nestjs/core';
+import { REQUEST_USER_KERY } from 'src/constants/constants';
 
 @Injectable()
 export class AuthorizeGuard implements CanActivate {
@@ -32,7 +33,7 @@ export class AuthorizeGuard implements CanActivate {
     } catch (error) {
       throw new UnauthorizedException(error.message);
     }
-    request['user'] = payload;
+    request[REQUEST_USER_KERY] = payload;
     return true;
   }
 }
