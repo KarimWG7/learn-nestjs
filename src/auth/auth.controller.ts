@@ -10,6 +10,7 @@ import { AuthService } from './auth.service';
 import CreateUserDto from 'src/users/dtos/create-user.dto';
 import LoginDto from './dto/login.dto';
 import AllowAnonymous from './decorators/allow-anonymous.decorator';
+import RefreshTokenDto from './dto/refresh-token.dto';
 
 @Controller('auth')
 export class AuthController {
@@ -24,6 +25,7 @@ export class AuthController {
       data: { user: data.user },
       message: 'User logged in successfully',
       token: data.token,
+      refreshToken: data.refreshToken,
     };
   }
 
@@ -38,6 +40,19 @@ export class AuthController {
       },
       message: 'User is created successfully',
       token: data.token,
+    };
+  }
+
+  @AllowAnonymous()
+  @Post('refresh-token')
+  @HttpCode(HttpStatus.OK)
+  public async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
+    const [token, refreshToken] =
+      await this.authService.refreshToken(refreshTokenDto);
+    return {
+      status: 'success',
+      token,
+      refreshToken,
     };
   }
 }
