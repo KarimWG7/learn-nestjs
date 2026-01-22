@@ -1,20 +1,18 @@
 import {
   Body,
   Controller,
-  DefaultValuePipe,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   ParseIntPipe,
   Patch,
-  Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import UpdateUserDto from './dtos/update-user.dto';
 import PaginationQueryDto from 'src/common/pagination/dto/pagination-query.dto';
+import { AuthorizeGuard } from 'src/auth/guards/authorize.guard';
 
 @Controller('users')
 export class UsersController {

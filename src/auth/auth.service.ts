@@ -10,19 +10,29 @@ import { UsersService } from 'src/users/users.service';
 import CreateUserDto from 'src/users/dtos/create-user.dto';
 import LoginDto from './dto/login.dto';
 import { HashingProvider } from './provider/hashing.provider';
+import { JwtService } from '@nestjs/jwt';
+import { JwtProvider } from './provider/jwt.provider';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject(authConfig.KEY)
-    private readonly authConfiguration: ConfigType<typeof authConfig>,
     @Inject(forwardRef(() => UsersService))
     private readonly usersServices: UsersService,
     private readonly hashingProvider: HashingProvider,
+    private readonly jwtProvider: JwtProvider,
   ) {}
 
   public async signup(createUserDto: CreateUserDto) {
-    return this.usersServices.createUser(createUserDto);
+    const newUser = await this.usersServices.createUser(createUserDto);
+    const token = await this.jwtProvider.generateToken({
+      sub: newUser.id,
+      userName: newUser.userName,
+    });
+
+    return {
+      user: newUser,
+      token,
+    };
   }
 
   public async login(credentials: LoginDto) {
@@ -35,6 +45,13 @@ export class AuthService {
     );
     if (!correctPassword) throw new UnauthorizedException('Wrong password');
 
-    return user;
+    const token = await this.jwtProvider.generateToken({
+      sub: user.id,
+      userName: user.userName,
+    });
+    return {
+      user,
+      token,
+    };
   }
 }

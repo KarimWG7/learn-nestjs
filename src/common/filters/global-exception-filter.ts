@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
+import { JsonWebTokenError } from '@nestjs/jwt';
 import { Request, Response } from 'express';
 
 @Catch()
