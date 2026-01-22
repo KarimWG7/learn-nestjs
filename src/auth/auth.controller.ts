@@ -9,11 +9,13 @@ import {
 import { AuthService } from './auth.service';
 import CreateUserDto from 'src/users/dtos/create-user.dto';
 import LoginDto from './dto/login.dto';
+import AllowAnonymous from './decorators/allow-anonymous.decorator';
 
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
   @Post('login')
+  @AllowAnonymous()
   @HttpCode(HttpStatus.OK)
   async login(@Body() credentials: LoginDto) {
     const data = await this.authService.login(credentials);
@@ -26,6 +28,7 @@ export class AuthController {
   }
 
   @Post('signup')
+  @AllowAnonymous()
   public async signup(@Body() signupDto: CreateUserDto) {
     const data = await this.authService.signup(signupDto);
     return {
